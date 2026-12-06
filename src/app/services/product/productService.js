@@ -1,16 +1,16 @@
 import { Op } from "sequelize";
 import { parseISO } from "date-fns";
-import  Products from "#src/app/models/Products.js";
+import Products from "#src/app/models/Products.js";
 import { listEntities } from "#src/app/utils/listEntities.js";
 
 import AppError from "#src/app/utils/AppErrors";
-import productRepo from "#src/app/repository/ProductRepo.js";
+import ProductRepo from "#src/app/repository/ProductRepo.js";
 
 const ALLOWED_SORTS = ["id", "name", "description", "price", "quantity", "createdAt", "updatedAt"];
 const ATTRIBUTES = ["id", "name", "description", "price", "quantity", "createdAt", "updatedAt"];
 
-function buildWhereProducts(companyId, query) {
-  const where = { company_id: companyId };
+function buildWhereProducts(company_id, query) {
+  const where = { company_id: company_id };
   const { name, description, price, quantity } = query;
   const { createBefore, createAfter, updateBefore, updateAfter } = query;
 
@@ -42,10 +42,10 @@ function buildWhereProducts(companyId, query) {
   return where;
 }
 
-export function listProducts({ companyId, query }) {
+export function listProducts({ company_id, query }) {
   return listEntities({
     model: Products,
-    where: buildWhereProducts(companyId, query),
+    where: buildWhereProducts(company_id, query),
     query,
     allowedSorts: ALLOWED_SORTS,
     attributes: ATTRIBUTES,
