@@ -3,6 +3,9 @@ import { parseISO } from "date-fns";
 import  Products from "#src/app/models/Products.js";
 import { listEntities } from "#src/app/utils/listEntities.js";
 
+import AppError from "#src/app/utils/AppErrors";
+import productRepo from "#src/app/repository/ProductRepo.js";
+
 const ALLOWED_SORTS = ["id", "name", "description", "price", "quantity", "createdAt", "updatedAt"];
 const ATTRIBUTES = ["id", "name", "description", "price", "quantity", "createdAt", "updatedAt"];
 
@@ -46,5 +49,21 @@ export function listProducts({ companyId, query }) {
     query,
     allowedSorts: ALLOWED_SORTS,
     attributes: ATTRIBUTES,
+  });
+}
+
+export async function createProduct({ name, description, price, quantity, companyId }) {
+  const existProduct = await ProductRepo.findByNameAndCompany(name, companyId);
+
+  if (existProduct) {
+    throw new AppError("This product is already registered", 409);
+  }
+
+  return ProductRepo.create({
+    name,
+    description,
+    price,
+    quantity,
+    company_id: companyId,
   });
 }
